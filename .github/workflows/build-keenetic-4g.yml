@@ -1,0 +1,43 @@
+name: Keenetic 4G III Rev.B
+
+on:
+  workflow_dispatch:
+
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Download OpenWrt sources
+        run: |
+          git clone --depth 1 \
+            --branch build-2026.10.30-0935 \
+            https://github.com/postmdk/openwrt.git source
+
+      - name: Check device configuration
+        run: |
+          cd source
+          git log -1 --oneline
+
+          echo "=== DEVICE PROFILE ==="
+          grep -A 35 -B 5 'define Device/zyxel_keenetic-4g-iii' \
+            target/linux/ramips/image/mt76x8.mk
+
+          echo "=== DTS ==="
+          find target/linux/ramips \
+            -iname '*4g*iii*.dts' \
+            -print -exec cat {} \;
+
+          echo "=== ZYXEL IMAGE TOOLS ==="
+          grep -inE 'zyxel|keenetic' \
+            target/linux/ramips/image/Makefile \
+            include/image-commands.mk || true
+
+      - name: Upload source files
+        uses: actions/upload-artifact@v4
+        with:
+          name: keenetic-sources
+          path: |
+            source/target/linux/ramips/
+            source/include/image-commands.mk
+            source/tools/firmware-utils/
