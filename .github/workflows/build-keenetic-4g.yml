@@ -11,7 +11,7 @@ jobs:
       - name: Download OpenWrt sources
         run: |
           git clone --depth 1 \
-            --branch build-2026.10.30-0935 \
+            --branch 25.12.6-mod \
             https://github.com/postmdk/openwrt.git source
 
       - name: Check device configuration
