@@ -19,19 +19,16 @@ jobs:
           cd source
           git log -1 --oneline
 
-          echo "=== DEVICE PROFILE ==="
-          grep -A 35 -B 5 'define Device/zyxel_keenetic-4g-iii' \
-            target/linux/ramips/image/mt76x8.mk
+          echo "=== DEVICE PROFILES ==="
+          grep -RinE 'keenetic|k4g3|4g-iii' \
+            target/linux/ramips/image/ || true
 
-          echo "=== DTS ==="
+          echo "=== DTS FILES ==="
           find target/linux/ramips \
-            -iname '*4g*iii*.dts' \
-            -print -exec cat {} \;
+            -iname '*keenetic*' -print
 
-          echo "=== ZYXEL IMAGE TOOLS ==="
-          grep -inE 'zyxel|keenetic' \
-            target/linux/ramips/image/Makefile \
-            include/image-commands.mk || true
+          echo "=== DEVICE REFERENCES ==="
+          git grep -inE 'k4g3|keenetic.4g|keenetic.4g.iii' || true
 
       - name: Upload source files
         uses: actions/upload-artifact@v4
@@ -40,4 +37,3 @@ jobs:
           path: |
             source/target/linux/ramips/
             source/include/image-commands.mk
-            source/tools/firmware-utils/
